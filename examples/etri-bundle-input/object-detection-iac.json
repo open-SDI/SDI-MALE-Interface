@@ -1,0 +1,90 @@
+{
+  "bundleId": "etri-object-detection-001",
+  "targetProfile": "kubernetes-karmada",
+  "manifests": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "object-detection",
+        "namespace": "sdi-demo",
+        "labels": {
+          "app": "object-detection"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "object-detection"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "object-detection"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "detector",
+                "image": "registry.example.com/sdi-detector:v0.1.0",
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "200m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "object-detection",
+        "namespace": "sdi-demo",
+        "labels": {
+          "app": "object-detection"
+        }
+      },
+      "spec": {
+        "selector": {
+          "app": "object-detection"
+        },
+        "ports": [
+          {
+            "port": 80,
+            "targetPort": 8080
+          }
+        ],
+        "type": "ClusterIP"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "object-detection-config",
+        "namespace": "sdi-demo"
+      },
+      "data": {
+        "MODEL_VARIANT": "yolo-lite",
+        "LOG_LEVEL": "info"
+      }
+    }
+  ]
+}
