@@ -1,8 +1,8 @@
 # 예시 모음
 
-두 가지 형태의 예시를 제공한다.
+세 가지 형태의 예시를 제공한다.
 
-## 1. `requests/*.json` — API Server로 보내는 요청 (ETRI가 보내는 형태)
+## 1. `requests/*.json` — 기존 flat `/v1/apply` 요청 예시
 
 ETRI가 API Server(`sdi_manifest_bridge`)로 POST하는 JSON이다. API Server가 이 입력을 받아 K8s 매니페스트로 보강·적용한다.
 
@@ -32,11 +32,6 @@ API Server는 이 입력으로 다음을 함께 생성한다.
 
 ### 보내는 방법
 ```bash
-# 미리보기 (변환된 YAML만 확인, 적용 안 함)
-curl -X POST "http://<api-server-host>:8000/v1/render" \
-  -H "Content-Type: application/json" \
-  -d @requests/object-detection.json
-
 # 실제 적용 (dry_run=false)
 curl -X POST "http://<api-server-host>:8000/v1/apply?dry_run=false" \
   -H "Content-Type: application/json" \
@@ -49,8 +44,32 @@ curl -X POST "http://<api-server-host>:8000/v1/apply?dry_run=false" \
 
 - `autonomous-driving.yaml` / `object-detection.yaml` / `navigation.yaml`
 
-## 두 형태의 관계
+## 3. `etri-bundle-input/` — ETRI IaC + MALE bundle 입력 예시
+
+ETRI 측에서 생성하는 Kubernetes IaC JSON과 MALE intent JSON을 분리한 예시다.
+최종 `IaCMaleBundle`은 두 입력을 규칙 기반 bundler로 조립한 산출물이다.
+
+- `etri-bundle-input/object-detection-iac.json` — ETRI 생성 Kubernetes manifest 목록
+- `etri-bundle-input/object-detection-male.json` — MALE intent 및 target 식별 정보
+- `etri-bundle-input/object-detection-bundle.json` — `/v1/render-bundle`, `/v1/apply-bundle` 요청 예시
+- `etri-bundle-input/post-bundle.sh` — bundle POST 보조 스크립트
+
+```bash
+cd examples/etri-bundle-input
+API_BASE_URL=http://<api-server-host>:8000 ./post-bundle.sh render
+API_BASE_URL=http://<api-server-host>:8000 ./post-bundle.sh apply
+```
+
+`maleBindings[].targetRef.manifestId`는 bundle 내부에서 target manifest를
+검증/해결하기 위한 값이며, 실제 `MaleWorkload.spec.targetRef`에는
+`apiVersion`, `kind`, `name`만 반영한다.
+`manifestId`가 가리키는 manifest가 bundle에 없으면 render 단계에서
+검증 실패로 처리하는 것을 전제로 한다.
+ETRI/KETI 역할 분담은 `etri-bundle-input/README.md`에 명시했다.
+
+## 세 형태의 관계
 - **JSON 요청**: API Server를 통해 워크로드를 생성 (간이 입력 → 보강)
 - **MaleWorkload CR**: 기존 워크로드에 MALE 요구사항을 CR로 부착
+- **ETRI bundle 입력**: 생성된 IaC manifest와 MALE intent를 함께 전달
 
-둘 다 최종적으로 A‑L‑E 값이 오케스트레이션에 반영되는 것은 동일하다.
+세 형태 모두 최종적으로 A‑L‑E 값이 오케스트레이션에 반영되는 것은 동일하다.

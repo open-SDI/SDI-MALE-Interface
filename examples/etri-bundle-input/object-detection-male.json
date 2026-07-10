@@ -1,0 +1,21 @@
+{
+  "bundleId": "etri-object-detection-001",
+  "targetProfile": "kubernetes-karmada",
+  "target": {
+    "kind": "Deployment",
+    "name": "object-detection"
+  },
+  "mission": "object-detection",
+  "importance": {
+    "accuracy": 0.3,
+    "latency": 0.5,
+    "energy": 0.2
+  },
+  "mcSpec": {
+    "criticality": "B",
+    "rtPeriodMs": 50,
+    "rtWcetMs": 20,
+    "rtDeadlineMs": 50,
+    "missionId": "od-mission-1"
+  }
+}
