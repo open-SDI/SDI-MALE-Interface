@@ -1,0 +1,126 @@
+{
+  "apiVersion": "sdi.keti.dev/v1alpha1",
+  "kind": "IaCMaleBundle",
+  "bundleId": "bundle-5146a4af79be1db86990468a26fbe59b",
+  "targetProfile": "kubernetes-karmada",
+  "workloadManifests": [
+    {
+      "id": "deployment.rack-reader",
+      "manifest": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "rack-reader",
+          "namespace": "sdi-lab"
+        },
+        "spec": {
+          "replicas": 1,
+          "selector": {
+            "matchLabels": {
+              "app": "rack-reader"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "rack-reader"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "reader",
+                  "image": "docker.io/library/nginx@sha256:8eb2b5540eae779603cc3db84b3986a15ecb5308b54303146eee9837c137b51a"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployment.lane-reader",
+      "manifest": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "lane-reader",
+          "namespace": "sdi-lab"
+        },
+        "spec": {
+          "replicas": 1,
+          "selector": {
+            "matchLabels": {
+              "app": "lane-reader"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "lane-reader"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "reader",
+                  "image": "docker.io/library/nginx@sha256:8eb2b5540eae779603cc3db84b3986a15ecb5308b54303146eee9837c137b51a"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "maleBindings": [
+    {
+      "targetRef": {
+        "manifestId": "deployment.rack-reader"
+      },
+      "mission": "rack-inspection",
+      "criticality": "C",
+      "placement": "deviceLocked",
+      "targetDevice": "cart-17",
+      "importance": {
+        "accuracy": 0.55,
+        "latency": 0.3,
+        "energy": 0.15
+      },
+      "mcSpec": {
+        "rtPeriodMs": 100,
+        "rtDeadlineMs": 150,
+        "rtWcetMs": 10,
+        "criticality": "C"
+      },
+      "missionRequirements": {
+        "minBatteryPct": 35,
+        "missionDurationS": 600
+      },
+      "allowPolicyOverride": false
+    },
+    {
+      "targetRef": {
+        "manifestId": "deployment.lane-reader"
+      },
+      "mission": "lane-inspection",
+      "criticality": "B",
+      "placement": "flexible",
+      "importance": {
+        "accuracy": 0.2,
+        "latency": 0.3,
+        "energy": 0.5
+      },
+      "missionRequirements": {
+        "latencyBudgetMs": 40,
+        "targetAccuracy": 0.85
+      },
+      "mcSpec": {
+        "criticality": "B"
+      }
+    }
+  ],
+  "missionType": "warehouse-inspection",
+  "missionId": "check-18",
+  "missionAtomicity": "criticalOnly"
+}
