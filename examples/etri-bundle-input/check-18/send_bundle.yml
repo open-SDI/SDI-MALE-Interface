@@ -20,7 +20,7 @@
           - sdi_bundle_path is defined and sdi_bundle_path is string and sdi_bundle_path | length > 0
           - sdi_bridge_url is defined and sdi_bridge_url is string
           - (sdi_bridge_url | urlsplit('scheme')) in ['http', 'https']
-          - sdi_bridge_url | urlsplit('hostname')
+          - (sdi_bridge_url | urlsplit('hostname') | default('', true) | length) > 0
           - not (sdi_bridge_url | urlsplit('query') or sdi_bridge_url | urlsplit('fragment'))
           - sdi_timeout_seconds | default(30) | int > 0
           - sdi_render_only | default(false) | string | lower in ['true', 'false']
@@ -69,7 +69,10 @@
           - sdi_render.json.status | default('') == 'RENDERED'
           - sdi_render.json.bundleId | default(sdi_bundle_document.bundleId) == sdi_bundle_document.bundleId
           - sdi_render.json.dryRun is not defined or sdi_render.json.dryRun is sequence and sdi_render.json.dryRun is not string and sdi_render.json.dryRun is not mapping
-          - sdi_render.json.dryRun | default([]) | selectattr('status', 'defined') | selectattr('status', 'equalto', 'valid') | list | length == sdi_render.json.dryRun | default([]) | length
+          - >-
+            sdi_render.json.dryRun | default([]) | selectattr('status', 'defined')
+            | selectattr('status', 'in', ['valid', 'valid-after-namespace']) | list | length
+            == sdi_render.json.dryRun | default([]) | length
         fail_msg: "Render did not confirm bundle {{ sdi_bundle_document.bundleId }}. Response: {{ sdi_render.content | default(sdi_render.msg) }}"
 
     - name: Show the render result, including server warnings

@@ -81,7 +81,7 @@
       "mission": "rack-inspection",
       "criticality": "C",
       "placement": "deviceLocked",
-      "targetDevice": "cart-17",
+      "targetDevice": "turtlebot-waffle-1",
       "importance": {
         "accuracy": 0.55,
         "latency": 0.3,

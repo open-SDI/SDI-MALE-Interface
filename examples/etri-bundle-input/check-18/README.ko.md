@@ -1,6 +1,6 @@
 # check-18 창고 점검 미션 연동 시험
 
-`check-18.json`은 NGINX 워크로드 두 개가 어떻게 변환되고 어디에 배치되는지, Pod가 기동하는지 확인하는 예시 번들입니다. 네임스페이스 `sdi-lab`과 장치 `cart-17`은 예시 값입니다.
+`check-18.json`은 NGINX 워크로드 두 개가 어떻게 변환되고 어디에 배치되는지, Pod가 기동하는지 확인하는 예시 번들입니다. KETI가 준비한 네임스페이스는 `sdi-lab`이며, `rack-reader`의 시험 장치는 `turtlebot-waffle-1`입니다.
 
 ## 이미지 참조와 최종 번들
 
@@ -14,16 +14,16 @@ docker.io/library/nginx@sha256:8eb2b5540eae779603cc3db84b3986a15ecb5308b54303146
 
 추후 폐쇄망 통합 시에는 내부 레지스트리에서 이미지를 가져옵니다.
 
-KETI가 시험 네임스페이스와 사용 가능한 장치 ID를 알려주시면 ETRI가 최종 번들에 반영합니다. 네임스페이스가 바뀌면 ETRI는 해당 네임스페이스와 대상 이름으로 기본 `bundleId`를 다시 생성합니다.
+이번 시험에서는 장치 이름만 변경하고 기존 `bundleId`를 유지했습니다.
 
 ## 검증 후 적용
 
-KETI 운영자는 시험망의 브리지에 접근할 수 있는 호스트에서 실행합니다. 전송에는 `ansible-playbook`(ansible-core 2.14 이상)이 필요합니다. 아래 예시는 플레이북이 있는 이 디렉터리에서 실행합니다. ETRI가 보낸 최종 번들을 `check-18.final.json`으로 저장하고 `API_BASE_URL`에 브리지 주소와 포트를 설정합니다.
+KETI 운영자는 시험망의 브리지에 접근할 수 있는 호스트에서 실행합니다. 전송에는 `ansible-playbook`(ansible-core 2.14 이상)이 필요합니다. 아래 예시는 플레이북이 있는 이 디렉터리에서 실행합니다. 같은 디렉터리의 `check-18.json`을 사용합니다. `API_BASE_URL`에는 KETI 시험망 내부 브리지의 기본 주소와 포트를 설정합니다.
 
 먼저 검증만 호출합니다.
 
 ```sh
-ansible-playbook ./send_bundle.yml -e sdi_bundle_path=check-18.final.json \
+ansible-playbook -i localhost, ./send_bundle.yml -e sdi_bundle_path=./check-18.json \
   -e "sdi_bridge_url=${API_BASE_URL:?브리지 주소를 지정하세요}" -e sdi_render_only=true
 ```
 
