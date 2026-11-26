@@ -1,0 +1,102 @@
+---
+- name: Validate an ETRI bundle on the KETI bridge and submit it
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  module_defaults:
+    ansible.builtin.uri:
+      method: POST
+      body_format: json
+      status_code: 200
+      return_content: true
+      follow_redirects: none
+      use_netrc: false
+      timeout: "{{ sdi_timeout_seconds | default(30) | int }}"
+  tasks:
+    - name: Require an explicit bundle file and HTTP or HTTPS bridge URL
+      ansible.builtin.assert:
+        that:
+          - sdi_bundle_path is defined and sdi_bundle_path is string and sdi_bundle_path | length > 0
+          - sdi_bridge_url is defined and sdi_bridge_url is string
+          - (sdi_bridge_url | urlsplit('scheme')) in ['http', 'https']
+          - (sdi_bridge_url | urlsplit('hostname') | default('', true) | length) > 0
+          - not (sdi_bridge_url | urlsplit('query') or sdi_bridge_url | urlsplit('fragment'))
+          - sdi_timeout_seconds | default(30) | int > 0
+          - sdi_render_only | default(false) | string | lower in ['true', 'false']
+        fail_msg: Supply sdi_bundle_path and sdi_bridge_url. Optional settings are sdi_render_only (true or false) and sdi_timeout_seconds.
+
+    - name: Load the input bundle
+      block:
+        - name: Read the bundle once for both requests
+          ansible.builtin.slurp:
+            src: "{{ sdi_bundle_path }}"
+          register: sdi_bundle_file
+          no_log: true
+
+        - name: Decode the generated JSON document
+          ansible.builtin.set_fact:
+            sdi_bundle_document: "{{ sdi_bundle_file.content | b64decode | from_json }}"
+          no_log: true
+      rescue:
+        - name: Report the unreadable bundle
+          ansible.builtin.fail:
+            msg: "Unable to read a JSON document from {{ sdi_bundle_path }}."
+
+    - name: Check the input bundle identity
+      ansible.builtin.assert:
+        that:
+          - sdi_bundle_document is mapping
+          - sdi_bundle_document.kind | default('') == 'IaCMaleBundle'
+          - sdi_bundle_document.bundleId | default('') is string and sdi_bundle_document.bundleId | default('') | length > 0
+        fail_msg: The input must be an IaCMaleBundle JSON object with a nonempty bundleId.
+
+    - name: Finish check mode after local validation
+      ansible.builtin.meta: end_play
+      when: ansible_check_mode
+
+    - name: Render the bundle
+      ansible.builtin.uri:
+        url: "{{ sdi_bridge_url.rstrip('/') }}/v1/render-bundle"
+        body: "{{ sdi_bundle_document }}"
+      register: sdi_render
+      changed_when: false
+
+    - name: Check the render receipt before applying
+      ansible.builtin.assert:
+        that:
+          - sdi_render.json is defined and sdi_render.json is mapping
+          - sdi_render.json.status | default('') == 'RENDERED'
+          - sdi_render.json.bundleId | default(sdi_bundle_document.bundleId) == sdi_bundle_document.bundleId
+          - sdi_render.json.dryRun is not defined or sdi_render.json.dryRun is sequence and sdi_render.json.dryRun is not string and sdi_render.json.dryRun is not mapping
+          - >-
+            sdi_render.json.dryRun | default([]) | selectattr('status', 'defined')
+            | selectattr('status', 'in', ['valid', 'valid-after-namespace']) | list | length
+            == sdi_render.json.dryRun | default([]) | length
+        fail_msg: "Render did not confirm bundle {{ sdi_bundle_document.bundleId }}. Response: {{ sdi_render.content | default(sdi_render.msg) }}"
+
+    - name: Show the render result, including server warnings
+      ansible.builtin.debug:
+        var: sdi_render.json
+
+    - name: Apply the rendered bundle
+      when: not (sdi_render_only | default(false) | bool)
+      block:
+        - name: Submit the bundle once
+          ansible.builtin.uri:
+            url: "{{ sdi_bridge_url.rstrip('/') }}/v1/apply-bundle"
+            body: "{{ sdi_bundle_document }}"
+          register: sdi_apply
+          changed_when: true
+
+        - name: Check the apply receipt
+          ansible.builtin.assert:
+            that:
+              - sdi_apply.json is defined and sdi_apply.json is mapping
+              - sdi_apply.json.status | default('') == 'SUCCESS'
+              - sdi_apply.json.bundleId | default(sdi_bundle_document.bundleId) == sdi_bundle_document.bundleId
+            fail_msg: "Apply did not confirm bundle {{ sdi_bundle_document.bundleId }}. Response: {{ sdi_apply.content | default(sdi_apply.msg) }}"
+
+        - name: Show the apply result
+          ansible.builtin.debug:
+            var: sdi_apply.json
