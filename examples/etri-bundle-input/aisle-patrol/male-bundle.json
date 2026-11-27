@@ -1,0 +1,183 @@
+{
+  "apiVersion": "sdi.keti.dev/v1alpha1",
+  "kind": "IaCMaleBundle",
+  "bundleId": "bundle-7e4ddb22e6ba59ff2682db76c079ca7d",
+  "targetProfile": "kubernetes-karmada",
+  "workloadManifests": [
+    {
+      "id": "deployment.clearance-monitor",
+      "manifest": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "clearance-monitor",
+          "namespace": "sdi-patrol"
+        },
+        "spec": {
+          "replicas": 1,
+          "selector": {
+            "matchLabels": {
+              "app": "clearance-monitor"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "clearance-monitor"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "monitor",
+                  "image": "sdi-patrol:20261127-1",
+                  "imagePullPolicy": "Never",
+                  "env": [
+                    {
+                      "name": "PATROL_ROLE",
+                      "value": "clearance"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "containerPort": 8080,
+                      "protocol": "TCP"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "deployment.inventory-reader",
+      "manifest": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "inventory-reader",
+          "namespace": "sdi-patrol"
+        },
+        "spec": {
+          "replicas": 1,
+          "selector": {
+            "matchLabels": {
+              "app": "inventory-reader"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "inventory-reader"
+              }
+            },
+            "spec": {
+              "containers": [
+                {
+                  "name": "reader",
+                  "image": "sdi-patrol:20261127-1",
+                  "imagePullPolicy": "Never",
+                  "env": [
+                    {
+                      "name": "PATROL_ROLE",
+                      "value": "inventory"
+                    }
+                  ],
+                  "ports": [
+                    {
+                      "containerPort": 8080,
+                      "protocol": "TCP"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "service.clearance-monitor",
+      "manifest": {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "clearance-monitor",
+          "namespace": "sdi-patrol"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "clearance-monitor"
+          },
+          "ports": [
+            {
+              "port": 8080,
+              "targetPort": 8080,
+              "protocol": "TCP"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "service.inventory-reader",
+      "manifest": {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "inventory-reader",
+          "namespace": "sdi-patrol"
+        },
+        "spec": {
+          "type": "ClusterIP",
+          "selector": {
+            "app": "inventory-reader"
+          },
+          "ports": [
+            {
+              "port": 8080,
+              "targetPort": 8080,
+              "protocol": "TCP"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "maleBindings": [
+    {
+      "targetRef": {
+        "manifestId": "deployment.clearance-monitor"
+      },
+      "mission": "clearance-check",
+      "criticality": "C",
+      "placement": "deviceLocked",
+      "targetDevice": "sdi-retest-20261126",
+      "mcSpec": {
+        "rtPeriodMs": 20,
+        "rtDeadlineMs": 10,
+        "criticality": "C"
+      }
+    },
+    {
+      "targetRef": {
+        "manifestId": "deployment.inventory-reader"
+      },
+      "mission": "inventory-recording",
+      "criticality": "B",
+      "placement": "flexible",
+      "missionRequirements": {
+        "latencyBudgetMs": 40
+      },
+      "mcSpec": {
+        "criticality": "B"
+      }
+    }
+  ],
+  "missionAtomicity": "criticalOnly",
+  "missionId": "aisle-patrol-01",
+  "missionType": "warehouse-patrol"
+}

@@ -1,0 +1,74 @@
+{
+  "idle": {
+    "clearance": {
+      "correct": 270,
+      "missed": 20,
+      "misses_each_trial": [
+        11,
+        4,
+        5
+      ],
+      "p95_ms": 10.2831,
+      "max_ms": 12.7764
+    },
+    "inventory": {
+      "correct": 135,
+      "missed": 0,
+      "misses_each_trial": [
+        0,
+        0,
+        0
+      ],
+      "p95_ms": 9.7804,
+      "max_ms": 22.711
+    }
+  },
+  "loaded_equal": {
+    "clearance": {
+      "correct": 270,
+      "missed": 104,
+      "misses_each_trial": [
+        34,
+        36,
+        34
+      ],
+      "p95_ms": 15.357,
+      "max_ms": 18.4509
+    },
+    "inventory": {
+      "correct": 135,
+      "missed": 0,
+      "misses_each_trial": [
+        0,
+        0,
+        0
+      ],
+      "p95_ms": 30.9128,
+      "max_ms": 35.5214
+    }
+  },
+  "loaded_nice10": {
+    "clearance": {
+      "correct": 270,
+      "missed": 117,
+      "misses_each_trial": [
+        42,
+        37,
+        38
+      ],
+      "p95_ms": 14.5788,
+      "max_ms": 20.4008
+    },
+    "inventory": {
+      "correct": 135,
+      "missed": 0,
+      "misses_each_trial": [
+        0,
+        0,
+        0
+      ],
+      "p95_ms": 14.0763,
+      "max_ms": 25.8806
+    }
+  }
+}
