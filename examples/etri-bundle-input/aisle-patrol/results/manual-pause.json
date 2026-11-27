@@ -1,0 +1,29 @@
+{
+  "control": "ETRI-only manual inventory container suspension",
+  "freeze_ms": 240.191,
+  "releases_during_freeze": {
+    "clearance": {
+      "released_during_pause": 12,
+      "responses_during_pause": 12,
+      "late_among_released_during_pause": 0
+    },
+    "inventory": {
+      "released_during_pause": 6,
+      "responses_during_pause": 0,
+      "late_among_released_during_pause": 6
+    }
+  },
+  "complete_trial": {
+    "clearance": {
+      "correct": 60,
+      "deadline_met": 43,
+      "scheduled": 60
+    },
+    "inventory": {
+      "correct": 30,
+      "deadline_met": 17,
+      "scheduled": 30
+    }
+  },
+  "inventory_journal_matches": true
+}

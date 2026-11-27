@@ -1,0 +1,7 @@
+site,profile,condition,clearance_n,clearance_over10_ms,clearance_over30_ms,clearance_p95_ms,clearance_max_ms,inventory_n,inventory_over40_ms,inventory_p95_ms,inventory_max_ms
+ETRI,separate CPU masks / Pod IP,idle,270,0,0,8.8152,9.8759,135,0,11.4885,13.0883
+ETRI,separate CPU masks / Pod IP,loaded_equal,270,1,0,7.0412,12.5362,135,0,13.3144,19.3445
+ETRI,separate CPU masks / Pod IP,loaded_nice10,270,0,0,6.9911,9.3714,135,0,13.4813,19.2368
+KETI,D-same-device,idle,270,0,0,7.77,8.88,135,1,16.97,48.84
+KETI,D-same-device,loaded_equal,270,0,0,8.42,9.02,135,1,23.86,60.58
+KETI,D-same-device,loaded_nice10,270,0,0,7.93,8.71,135,0,16.87,32.04
